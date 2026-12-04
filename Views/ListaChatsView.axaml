@@ -1,8 +1,156 @@
+
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
-             x:Class="NØTRACE.Views.ListaChatsView">
-    Welcome to Avalonia!
+             xmlns:models="clr-namespace:NØTRACE.Models"
+             xmlns:vm="clr-namespace:NØTRACE.ViewModels"
+             x:Class="NØTRACE.Views.ListaChatsView"
+             x:Name="ChatView"
+             x:DataType="vm:AplicacionViewModel">
+
+    <Grid RowDefinitions="Auto,Auto,*"
+          Background="#0B1117">
+
+        <!-- HEADER -->
+        <StackPanel Grid.Row="0"
+                    Margin="22,25,22,20"
+                    Spacing="5">
+
+            <StackPanel Orientation="Horizontal"
+                        Spacing="9">
+                <Border Background="#173D2E"
+                        CornerRadius="8"
+                        Padding="9">
+                    <TextBlock Text="N"
+                               FontSize="21"
+                               FontWeight="Bold"
+                               Foreground="#55E6A5"/>
+                </Border>
+
+                <StackPanel VerticalAlignment="Center"
+                            Spacing="1">
+                    <TextBlock Text="NØTRACE"
+                               FontSize="21"
+                               FontWeight="Bold"
+                               Foreground="#55E6A5"/>
+                    <TextBlock Text="PRIVATE MESSAGING"
+                               FontSize="9"
+                               Foreground="#70818E"/>
+                </StackPanel>
+            </StackPanel>
+
+            <TextBlock Text="Secure communication"
+                       Foreground="#71808E"
+                       FontSize="11"
+                       Margin="0,9,0,0"/>
+
+        </StackPanel>
+
+        <!-- ADD CHAT -->
+        <Border Grid.Row="1"
+                Margin="16,0,16,17"
+                Background="#12251D"
+                BorderBrush="#24563F"
+                BorderThickness="1"
+                CornerRadius="9">
+
+            <Button Command="{Binding VerAgregarChatModalCommand}"
+                    Background="Transparent"
+                    BorderThickness="0"
+                    HorizontalAlignment="Stretch"
+                    HorizontalContentAlignment="Center"
+                    Padding="14">
+
+                <StackPanel Orientation="Horizontal"
+                            HorizontalAlignment="Center"
+                            Spacing="10">
+                    <TextBlock Text="+"
+                               FontSize="20"
+                               Foreground="#55E6A5"/>
+                    <TextBlock Text="New conversation"
+                               Foreground="#55E6A5"
+                               FontWeight="SemiBold"/>
+                </StackPanel>
+
+            </Button>
+        </Border>
+
+        <!-- CHAT LIST -->
+        <Grid Grid.Row="2"
+              RowDefinitions="Auto,*"
+              Margin="16,0">
+
+            <TextBlock Grid.Row="0"
+                       Text="CONVERSATIONS"
+                       FontSize="10"
+                       FontWeight="Bold"
+                       Foreground="#667783"
+                       
+                       Margin="7,4,0,12"/>
+
+            <ListBox Grid.Row="1"
+                     ItemsSource="{Binding Chats}"
+                     SelectedItem="{Binding ChatSeleccionado}">
+
+                <ListBox.ItemTemplate>
+                    <DataTemplate x:DataType="models:ChatModel">
+
+                        <Border Background="#111A22"
+                                BorderBrush="#26343F"
+                                BorderThickness="1"
+                                CornerRadius="9"
+                                Padding="12"
+                                Margin="0,0,0,9">
+
+                            <Grid ColumnDefinitions="*,Auto"
+                                  RowDefinitions="Auto,Auto">
+
+                                <StackPanel Grid.Column="0"
+                                            Grid.Row="0"
+                                            Spacing="5">
+                                    <StackPanel Orientation="Horizontal"
+                                                Spacing="6">
+
+                                        <Ellipse Width="7"
+                                                 Height="7"
+                                                 Fill="{Binding ColorConexion}">
+                                        </Ellipse>
+
+                                        <TextBlock Text="{Binding IdChat}"
+                                                   FontWeight="SemiBold"
+                                                   FontSize="14"
+                                                   TextTrimming="CharacterEllipsis"/>
+
+                                    </StackPanel>
+
+                                </StackPanel>
+
+                                <Button Grid.Column="1"
+                                        Grid.Row="0"
+                                        Content="×"
+                                        Padding="9,4"
+                                        FontSize="15"
+                                        Classes="danger"
+                                        VerticalAlignment="Center"
+                                        Command="{Binding #ChatView.DataContext.EliminarChatCommand, x:DataType=vm:AplicacionViewModel}"
+                                        CommandParameter="{Binding MqttConexion}"/>
+
+                                <TextBlock Grid.Row="1"
+                                           Grid.ColumnSpan="2"
+                                           Text="Encrypted MQTT channel"
+                                           FontSize="9"
+                                           Foreground="#536472"
+                                           Margin="0,10,0,0"/>
+
+                            </Grid>
+
+                        </Border>
+
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+
+            </ListBox>
+
+        </Grid>
+
+    </Grid>
 </UserControl>

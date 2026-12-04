@@ -1,8 +1,143 @@
+
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
-             x:Class="NØTRACE.Views.AgregarChatView">
-    Welcome to Avalonia!
+             xmlns:vm="clr-namespace:NØTRACE.ViewModels"
+             x:Class="NØTRACE.Views.AgregarChatView"
+             x:DataType="vm:AplicacionViewModel">
+
+    <Grid Background="#CC05090D">
+
+        <Border Width="430"
+                MaxWidth="430"
+                Background="#111B24"
+                BorderBrush="#2B414B"
+                BorderThickness="1"
+                CornerRadius="16"
+                Padding="30"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center">
+
+            <StackPanel Spacing="17">
+
+                <StackPanel Spacing="6">
+                    <TextBlock Text="NEW CONVERSATION"
+                               Foreground="#55E6A5"
+                               FontSize="10"
+                               FontWeight="Bold"/>
+
+                    <TextBlock Text="Connect to a chat"
+                               FontSize="24"
+                               FontWeight="Bold"/>
+
+                    <TextBlock Text="Configure your secure MQTT connection."
+                               Foreground="#82919D"
+                               FontSize="12"/>
+                </StackPanel>
+
+                <Border Height="1"
+                        Background="#293842"/>
+
+                <StackPanel Spacing="6">
+                    <TextBlock Text="USERNAME"
+                               FontSize="10"
+                               FontWeight="Bold"
+                               Foreground="#A0ADB8"/>
+
+                    <TextBox Text="{Binding ChatEditable.NombreUsuario}"
+                             Watermark="Your username"/>
+                </StackPanel>
+
+                <StackPanel Spacing="6">
+                    <TextBlock Text="CHAT ID"
+                               FontSize="10"
+                               FontWeight="Bold"
+                               Foreground="#A0ADB8"/>
+
+                    <TextBox Text="{Binding ChatEditable.IdChat}"
+                             Watermark="Conversation identifier"/>
+                </StackPanel>
+
+                <Grid ColumnDefinitions="2*,*"
+                      ColumnSpacing="12">
+
+                    <StackPanel Grid.Column="0"
+                                Spacing="6">
+                        <TextBlock Text="BROKER"
+                                   FontSize="10"
+                                   FontWeight="Bold"
+                                   Foreground="#A0ADB8"/>
+
+                        <TextBox Text="{Binding ChatEditable.Broker}"
+                                 Watermark="MQTT host"/>
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="1"
+                                Spacing="6">
+                        <TextBlock Text="PORT"
+                                   FontSize="10"
+                                   FontWeight="Bold"
+                                   Foreground="#A0ADB8"/>
+
+                        <TextBox Text="{Binding ChatEditable.Puerto}"
+                                 Watermark="Port"/>
+                    </StackPanel>
+
+                </Grid>
+
+                <StackPanel Spacing="6">
+                    <TextBlock Text="ENCRYPTION PASSWORD"
+                               FontSize="10"
+                               FontWeight="Bold"
+                               Foreground="#A0ADB8"/>
+
+                    <TextBox Text="{Binding ChatEditable.Contrasena}"
+                             Watermark="Enter encryption password"/>
+                </StackPanel>
+
+                <Border Background="#301C22"
+                        BorderBrush="#63303C"
+                        BorderThickness="1"
+                        CornerRadius="7"
+                        Padding="10"
+                        IsVisible="{Binding MensajeError, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+
+                    <TextBlock Text="{Binding MensajeError}"
+                               Foreground="#FF8290"
+                               FontSize="11"
+                               TextWrapping="Wrap"/>
+
+                </Border>
+
+                <Grid ColumnDefinitions="*,*"
+                      ColumnSpacing="12"
+                      Margin="0,8,0,0">
+
+                    <Button Grid.Column="0"
+                            Content="Cancel"
+                            Command="{Binding CancelarModalCommand}"
+                            HorizontalAlignment="Stretch"
+                            Background="#202B34"
+                            Foreground="#C5D0D9"
+                            BorderBrush="#35444F"/>
+
+                    <Button Grid.Column="1"
+                            Content="Connect"
+                            Classes="primary"
+                            Command="{Binding AgregarChatCommand}"
+                            HorizontalAlignment="Stretch"/>
+
+                </Grid>
+
+                <TextBlock Text="NØTRACE  •  PRIVATE CONNECTION"
+                           FontSize="9"
+                           Foreground="#566672"
+                           HorizontalAlignment="Center"
+                           Margin="0,5,0,0"/>
+
+            </StackPanel>
+
+        </Border>
+
+    </Grid>
+
 </UserControl>

@@ -1,8 +1,88 @@
+
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
              x:Class="NØTRACE.Views.NoChatView">
-    Welcome to Avalonia!
+
+    <Grid Background="#0D131A">
+
+        <StackPanel HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    MaxWidth="520"
+                    Margin="35"
+                    Spacing="18">
+
+            <Border Background="#142A21"
+                    CornerRadius="20"
+                    Padding="25"
+                    HorizontalAlignment="Center">
+
+                <TextBlock Text="NØ"
+                           FontSize="45"
+                           FontWeight="Bold"
+                           Foreground="#55E6A5"/>
+
+            </Border>
+
+            <TextBlock Text="Welcome to NØTRACE"
+                       FontSize="27"
+                       FontWeight="Bold"
+                       HorizontalAlignment="Center"/>
+
+            <TextBlock Text="Private communication. No unnecessary traces."
+                       FontSize="13"
+                       Foreground="#81919D"
+                       HorizontalAlignment="Center"
+                       TextAlignment="Center"/>
+
+            <Border Background="#121C25"
+                    BorderBrush="#263640"
+                    BorderThickness="1"
+                    CornerRadius="12"
+                    Padding="20">
+
+                <StackPanel Spacing="14">
+
+                    <TextBlock Text="YOUR PRIVACY MATTERS"
+                               FontSize="10"
+                               FontWeight="Bold"
+                               Foreground="#55E6A5"/>
+
+                    <TextBlock
+                        Text="This system uses a public MQTT server and message encryption to protect communication. Network traffic is routed through the TOR network to increase anonymity."
+                        TextWrapping="Wrap"
+                        FontSize="12"
+                        Foreground="#A4B1BC"
+                        LineHeight="19"/>
+
+                    <Border Height="1"
+                            Background="#293641"/>
+
+                    <TextBlock
+                        Text="Messages are only received while connected to a chat. Closing a chat or the application deletes the conversation from your computer. Other participants may retain their own copies until they close the chat."
+                        TextWrapping="Wrap"
+                        FontSize="12"
+                        Foreground="#A4B1BC"
+                        LineHeight="19"/>
+
+                    <TextBlock
+                        Text="Use this system responsibly. The developers are not responsible for its misuse."
+                        TextWrapping="Wrap"
+                        FontSize="11"
+                        Foreground="#71818E"/>
+
+                </StackPanel>
+
+            </Border>
+
+            <TextBlock Text="SELECT A CONVERSATION TO CONTINUE"
+                       FontSize="10"
+                       FontWeight="Bold"
+                       Foreground="#55E6A5"
+                       HorizontalAlignment="Center"
+                       Margin="0,5,0,0"/>
+
+        </StackPanel>
+
+    </Grid>
+
 </UserControl>

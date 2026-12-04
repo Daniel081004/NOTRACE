@@ -1,8 +1,86 @@
+
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
-             x:Class="NØTRACE.Views.EliminarChatView">
-    Welcome to Avalonia!
+             xmlns:vm="clr-namespace:NØTRACE.ViewModels"
+             x:Class="NØTRACE.Views.EliminarChatView"
+             x:DataType="vm:AplicacionViewModel">
+
+    <Grid Background="#CC05090D">
+
+        <Border Width="390"
+                Background="#121C25"
+                BorderBrush="#71303C"
+                BorderThickness="1"
+                CornerRadius="14"
+                Padding="28"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center">
+
+            <StackPanel Spacing="17">
+
+                <Border Background="#351D24"
+                        CornerRadius="12"
+                        Padding="15"
+                        HorizontalAlignment="Left">
+
+                    <TextBlock Text="!"
+                               FontSize="25"
+                               FontWeight="Bold"
+                               Foreground="#FF687A"/>
+
+                </Border>
+
+                <StackPanel Spacing="6">
+                    <TextBlock Text="Delete conversation?"
+                               FontSize="21"
+                               FontWeight="Bold"/>
+
+                    <TextBlock Text="You are about to remove this conversation from your chat list."
+                               FontSize="12"
+                               Foreground="#98A6B2"
+                               TextWrapping="Wrap"/>
+                </StackPanel>
+
+                <Border Background="#1A252E"
+                        BorderBrush="#34434D"
+                        BorderThickness="1"
+                        CornerRadius="8"
+                        Padding="13">
+
+                    <StackPanel Spacing="5">
+                        <TextBlock Text="CONVERSATION ID"
+                                   FontSize="9"
+                                   FontWeight="Bold"
+                                   Foreground="#7F909D"/>
+
+                        <TextBlock Text="{Binding ChatEditable.IdChat}"
+                                   FontSize="14"
+                                   FontWeight="SemiBold"/>
+                    </StackPanel>
+
+                </Border>
+
+                <Grid ColumnDefinitions="*,*"
+                      ColumnSpacing="12">
+
+                    <Button Grid.Column="0"
+                            Content="Cancel"
+                            Command="{Binding CancelarModalCommand}"
+                            Background="#202B34"
+                            Foreground="#DCE5ED"
+                            BorderBrush="#35444F"/>
+
+                    <Button Grid.Column="1"
+                            Content="Delete"
+                            Classes="danger"
+                            Command="{Binding BorrarChatCommand}"/>
+
+                </Grid>
+
+            </StackPanel>
+
+        </Border>
+
+    </Grid>
+
 </UserControl>
