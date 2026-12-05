@@ -1,4 +1,3 @@
-
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:models="clr-namespace:NØTRACE.Models"
@@ -17,14 +16,6 @@
 
             <StackPanel Orientation="Horizontal"
                         Spacing="9">
-                <Border Background="#173D2E"
-                        CornerRadius="8"
-                        Padding="9">
-                    <TextBlock Text="N"
-                               FontSize="21"
-                               FontWeight="Bold"
-                               Foreground="#55E6A5"/>
-                </Border>
 
                 <StackPanel VerticalAlignment="Center"
                             Spacing="1">
@@ -54,6 +45,7 @@
                 CornerRadius="9">
 
             <Button Command="{Binding VerAgregarChatModalCommand}"
+                    IsEnabled="{Binding IsTorServiceEnabled}"
                     Background="Transparent"
                     BorderThickness="0"
                     HorizontalAlignment="Stretch"
@@ -65,10 +57,10 @@
                             Spacing="10">
                     <TextBlock Text="+"
                                FontSize="20"
-                               Foreground="#55E6A5"/>
+                               Foreground="#55E6A5" VerticalAlignment="Center"/>
                     <TextBlock Text="New conversation"
                                Foreground="#55E6A5"
-                               FontWeight="SemiBold"/>
+                               FontWeight="SemiBold" VerticalAlignment="Center"/>
                 </StackPanel>
 
             </Button>
@@ -131,8 +123,8 @@
                                         FontSize="15"
                                         Classes="danger"
                                         VerticalAlignment="Center"
-                                        Command="{Binding #ChatView.DataContext.EliminarChatCommand, x:DataType=vm:AplicacionViewModel}"
-                                        CommandParameter="{Binding MqttConexion}"/>
+                                        Command="{Binding #ChatView.DataContext.VerEliminarChatModalCommand, x:DataType=vm:AplicacionViewModel}"
+                                        CommandParameter="{Binding .}"/>
 
                                 <TextBlock Grid.Row="1"
                                            Grid.ColumnSpan="2"

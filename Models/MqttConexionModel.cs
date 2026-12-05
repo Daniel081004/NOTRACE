@@ -1,7 +1,7 @@
-
 using System;
 using System.Threading.Tasks;
 using MQTTnet;
+using MQTTnet.Extensions.Socks5;
 
 namespace NØTRACE.Models;
 
@@ -61,6 +61,10 @@ public class MqttConexionModel
             var opciones = new MqttClientOptionsBuilder()
                 .WithClientId(nombreUsuario)
                 .WithTcpServer(broker, puerto)
+                .WithSocks5Proxy(socks => socks
+                    .WithHost("127.0.0.1")
+                    .WithPort(9050)
+                    .WithResolveDnsRemotely(true))
                 .Build();
 
             await _cliente.ConnectAsync(opciones);

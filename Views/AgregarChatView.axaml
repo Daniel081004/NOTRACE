@@ -44,7 +44,7 @@
                                Foreground="#A0ADB8"/>
 
                     <TextBox Text="{Binding ChatEditable.NombreUsuario}"
-                             Watermark="Your username"/>
+                             Watermark="John Doe"/>
                 </StackPanel>
 
                 <StackPanel Spacing="6">
@@ -54,7 +54,7 @@
                                Foreground="#A0ADB8"/>
 
                     <TextBox Text="{Binding ChatEditable.IdChat}"
-                             Watermark="Conversation identifier"/>
+                             Watermark="IdChat"/>
                 </StackPanel>
 
                 <Grid ColumnDefinitions="2*,*"
@@ -68,7 +68,7 @@
                                    Foreground="#A0ADB8"/>
 
                         <TextBox Text="{Binding ChatEditable.Broker}"
-                                 Watermark="MQTT host"/>
+                                 Watermark="test.mosquitto.org"/>
                     </StackPanel>
 
                     <StackPanel Grid.Column="1"
@@ -79,7 +79,7 @@
                                    Foreground="#A0ADB8"/>
 
                         <TextBox Text="{Binding ChatEditable.Puerto}"
-                                 Watermark="Port"/>
+                                 Watermark="1883"/>
                     </StackPanel>
 
                 </Grid>

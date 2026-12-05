@@ -4,6 +4,7 @@
         xmlns:vm="clr-namespace:NØTRACE.ViewModels"
         x:Class="NØTRACE.MainWindow"
         x:DataType="vm:AplicacionViewModel"
+        Icon="Resources/logo.png"
         Title="NØTRACE"
         Width="1200"
         Height="760"

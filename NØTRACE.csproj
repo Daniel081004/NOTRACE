@@ -20,4 +20,15 @@
         <PackageReference Include="MQTTnet.Extensions.Socks5" Version="5.2.0.1603" />
         <PackageReference Include="Xaml.Behaviors" Version="12.0.0" />
     </ItemGroup>
+
+    <ItemGroup>
+      <Folder Include="Screenshots\" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <None Remove="Resources\logo.png" />
+      <AvaloniaResource Include="Resources\logo.png">
+        <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+      </AvaloniaResource>
+    </ItemGroup>
 </Project>

@@ -40,7 +40,7 @@ public class TorService : IAsyncDisposable
         Path.Combine(
             Environment.GetFolderPath(
                 Environment.SpecialFolder.LocalApplicationData),
-            "MiAplicacion",
+            "NOTRACE",
             "Tor");
 
     private string DataDirectory =>
@@ -176,17 +176,10 @@ public class TorService : IAsyncDisposable
         string installDirectory =
             Path.Combine(BaseDirectory, TorVersion);
 
-        if (Directory.Exists(installDirectory))
-        {
-            string? existing = Directory.GetFiles(
-                installDirectory,
-                executableName,
-                SearchOption.AllDirectories)
-                .FirstOrDefault();
+        string? existing = FindTorExecutable(installDirectory, executableName);
 
-            if (existing != null)
-                return existing;
-        }
+        if (existing != null)
+            return existing;
 
         string package = GetPackageName();
 
@@ -229,11 +222,7 @@ public class TorService : IAsyncDisposable
                     overwriteFiles: true);
             }
 
-            string? executable = Directory.GetFiles(
-                staging,
-                executableName,
-                SearchOption.AllDirectories)
-                .FirstOrDefault();
+            string? executable = FindTorExecutable(staging, executableName);
 
             if (executable == null)
             {
@@ -259,6 +248,33 @@ public class TorService : IAsyncDisposable
             if (Directory.Exists(staging))
                 Directory.Delete(staging, true);
         }
+    }
+
+    // Buscar el ejecutable real de Tor.
+    // El tor-expert-bundle trae también una carpeta "debug/" con un archivo
+    // llamado igual ("tor") que solo contiene símbolos de depuración y NO es
+    // ejecutable (provoca "Exec format error"). El binario real está en "tor/".
+    private static string? FindTorExecutable(
+        string directory,
+        string executableName)
+    {
+        if (!Directory.Exists(directory))
+            return null;
+
+        return Directory.EnumerateFiles(
+                directory,
+                executableName,
+                SearchOption.AllDirectories)
+            .Where(path => !Path.GetRelativePath(directory, path)
+                .Split(Path.DirectorySeparatorChar)
+                .Any(part => part.Equals(
+                    "debug",
+                    StringComparison.OrdinalIgnoreCase)))
+            .OrderBy(path => string.Equals(
+                Path.GetFileName(Path.GetDirectoryName(path)),
+                "tor",
+                StringComparison.OrdinalIgnoreCase) ? 0 : 1)
+            .FirstOrDefault();
     }
 
     // Seleccionar paquete según sistema operativo.

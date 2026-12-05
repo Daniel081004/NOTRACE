@@ -1,10 +1,11 @@
+using System;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Linq;
+using System.Threading.Tasks;
 using System.Timers;
 using System.Windows.Input;
 using Avalonia.Controls;
-using Avalonia.Media;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.Input;
 using NØTRACE.Helpers;
@@ -41,6 +42,7 @@ public class AplicacionViewModel : INotifyPropertyChanged
     public bool IsAgregarChatModalVisible { get; set; } = false;
     public bool IsEliminarChatModalVisible { get; set; } = false;
     public bool IsEnabledBtnEnviarMensaje { get; set; } = false;
+    public bool IsTorServiceEnabled { get; set; } = false;
     private Timer _timer = new()
     {
         AutoReset = true,
@@ -50,12 +52,16 @@ public class AplicacionViewModel : INotifyPropertyChanged
     public ICommand AgregarChatCommand { get; set; }
     public ICommand CancelarModalCommand { get; set; }
     public ICommand VerAgregarChatModalCommand { get; set; }
-    public ICommand BorrarChatCommand { get; set; }
     public ICommand EnviarMensajeCommand { get; set; }
     public ICommand EliminarChatCommand { get; set; }
+    public ICommand VerEliminarChatModalCommand { get; set; }
     
     ~ AplicacionViewModel()
     {
+        foreach (var chatM in Chats)
+        {
+            chatM.MqttConexion.CerrarConexionAsync();
+        }
         _ = _torService.DisposeAsync();
         _timer.Dispose();
     }
@@ -65,21 +71,27 @@ public class AplicacionViewModel : INotifyPropertyChanged
         CancelarModalCommand = new RelayCommand(CancelarModal);
         VerAgregarChatModalCommand = new RelayCommand(VerAgregarChatModal);
         EnviarMensajeCommand = new RelayCommand(EnviarMensaje);
-        EliminarChatCommand = new RelayCommand<MqttConexionModel>(EliminarChat);
+        EliminarChatCommand = new RelayCommand(EliminarChat);
+        VerEliminarChatModalCommand = new RelayCommand<ChatModel>(VerEliminarChatModal);
         
         _timer.Start();
         _timer.Elapsed += TimerOnElapsed;
 
-        _ = _torService.InitializeAsync();
+        InicializarAsync();
     }
-
-    private void EliminarChat(MqttConexionModel c)
+    
+    public async Task InicializarAsync()
     {
-        Chats.Remove(Chats.Where(x => x.MqttConexion == c).First());
-        Chat = new NoChatView();
-        PropertyChanged?.Invoke(this,new(nameof(Chat)));
+        try
+        {
+            await _torService.InitializeAsync();
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine("Tor error: " + ex.Message);
+        }
     }
-
+    
     private void TimerOnElapsed(object? sender, ElapsedEventArgs e)
     {
         foreach (var chat in Chats)
@@ -87,15 +99,44 @@ public class AplicacionViewModel : INotifyPropertyChanged
             chat.EstadoConexion = chat.MqttConexion.ObtenerEstado();
             PropertyChanged?.Invoke(this,new(nameof(chat.EstadoConexion)));
         }
-        
         try
         {
             IsEnabledBtnEnviarMensaje = ChatSeleccionado.EstadoConexion == "Connected";
             PropertyChanged?.Invoke(this,new(nameof(IsEnabledBtnEnviarMensaje)));
         }
         catch { }
-    }
 
+        if (_torService.ConnectionStatus != TorConnectionStatus.Conectado)
+        {
+            IsTorServiceEnabled = false;
+        }
+        else
+        {
+            IsTorServiceEnabled = true;
+        }
+        PropertyChanged?.Invoke(this, new(nameof(IsTorServiceEnabled)));
+    }
+    
+    private void VerEliminarChatModal(ChatModel obj)
+    {
+        ChatEditable = new();
+        PropertyChanged?.Invoke(this,new(nameof(ChatEditable)));
+        IsEliminarChatModalVisible = true;
+        PropertyChanged?.Invoke(this,new(nameof(IsEliminarChatModalVisible)));
+        ChatEditable = obj;
+        PropertyChanged?.Invoke(this,new(nameof(ChatEditable)));
+        MensajeError = "";
+        PropertyChanged?.Invoke(this,new(nameof(MensajeError)));
+    }
+    private void EliminarChat()
+    {
+        ChatEditable.MqttConexion.CerrarConexionAsync();
+        Chats.Remove(ChatEditable);
+        Chat = new NoChatView();
+        PropertyChanged?.Invoke(this,new(nameof(Chat)));
+        IsEliminarChatModalVisible = false;
+        PropertyChanged?.Invoke(this,new(nameof(IsEliminarChatModalVisible)));
+    }
     private void EnviarMensaje()
     {
         if (Mensaje != "")
@@ -108,8 +149,6 @@ public class AplicacionViewModel : INotifyPropertyChanged
     }
     private void VerAgregarChatModal()
     {
-        ChatEditable = new();
-        PropertyChanged?.Invoke(this,new(nameof(ChatEditable)));
         IsAgregarChatModalVisible = true;
         PropertyChanged?.Invoke(this,new(nameof(IsAgregarChatModalVisible)));
         ChatEditable = new();
@@ -132,33 +171,58 @@ public class AplicacionViewModel : INotifyPropertyChanged
     }
     private void AgregarChat()
     {
-        ChatEditable.MqttConexion.ConectarAsync(ChatEditable.NombreUsuario, ChatEditable.Broker, int.Parse(ChatEditable.Puerto), ChatEditable.IdChat);
-        Chats.Add(ChatEditable);
-        ChatEditable.MqttConexion.MensajeRecibido += (topic, mensaje) =>
+        MensajeError = "";
+        if (string.IsNullOrWhiteSpace(ChatEditable.NombreUsuario))
         {
-            Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+            MensajeError += "The username can't be empty.";
+        }
+        if (string.IsNullOrWhiteSpace(ChatEditable.Broker))
+        {
+            AgregarSaltoDeLineaMensajeError();
+            MensajeError += "The broker can't be empty.";
+        }
+        try { _ = uint.Parse(ChatEditable.Puerto); }
+        catch
+        {
+            AgregarSaltoDeLineaMensajeError();
+            MensajeError += "The port must be a positive number";
+        }
+        if (string.IsNullOrWhiteSpace(ChatEditable.IdChat))
+        {
+            AgregarSaltoDeLineaMensajeError();
+            MensajeError += "The chat id can't be empty.";
+        }
+
+        if (string.IsNullOrWhiteSpace(MensajeError))
+        {
+            ChatEditable.MqttConexion.ConectarAsync(ChatEditable.NombreUsuario, ChatEditable.Broker, int.Parse(ChatEditable.Puerto), ChatEditable.IdChat);
+            Chats.Add(ChatEditable);
+            
+            ChatEditable.MqttConexion.MensajeRecibido += (topic, mensaje) =>
             {
-                ChatModel? c = Chats.FirstOrDefault(x => x.IdChat == topic);
-
-                if (c == null)
-                    return;
-
-                string desencriptado = CryptoHelper.Decrypt(mensaje, c.Contrasena);
-
-                int inicio = desencriptado.IndexOf('[');
-                int fin = desencriptado.IndexOf(']');
-
-                if (inicio != -1 && fin != -1 && fin > inicio)
+                Dispatcher.UIThread.Post(() =>
                 {
-                    string persona = desencriptado.Substring(
-                        inicio + 1,
-                        fin - inicio - 1
-                    );
+                    ChatModel? c = Chats.FirstOrDefault(x => x.IdChat == topic);
 
-                    string contenido = desencriptado.Remove(
-                        inicio,
-                        fin - inicio + 1
-                    );
+                    if (c == null)
+                        return;
+
+                    string desencriptado = CryptoHelper.Decrypt(mensaje, c.Contrasena);
+
+                    if (string.IsNullOrEmpty(desencriptado) || desencriptado[0] != '[')
+                        return;
+
+                    int fin = desencriptado.IndexOf(']');
+
+                    if (fin <= 1 || fin == desencriptado.Length - 1)
+                        return;
+
+                    string persona = desencriptado.Substring(1, fin - 1);
+                    string contenido = desencriptado.Substring(fin + 1);
+
+                    if (string.IsNullOrWhiteSpace(persona) ||
+                        string.IsNullOrWhiteSpace(contenido))
+                        return;
 
                     c.Mensajes.Add(new()
                     {
@@ -166,10 +230,21 @@ public class AplicacionViewModel : INotifyPropertyChanged
                         Color = ColorChatHelper.GetColorByAutor(persona),
                         Contenido = contenido
                     });
-                }
-            });
-        };
-        CancelarModal();
+                });
+            };
+            CancelarModal();
+        }
+        else
+        {
+            PropertyChanged?.Invoke(this,new(nameof(MensajeError)));
+        }
+    }
+    private void AgregarSaltoDeLineaMensajeError()
+    {
+        if (!string.IsNullOrWhiteSpace(MensajeError))
+        {
+            MensajeError += "\n";
+        }
     }
 
     public event PropertyChangedEventHandler? PropertyChanged;
